@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Polls</h1>
+    <ul>
+        {% if perms.polls.view_question %}
+            <li><a href="{% url 'admin:polls_question_changelist' %}">Questions</a></li>
+        {% endif %}
+    </ul>
+</div>
+{% endblock %}
