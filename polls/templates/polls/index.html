@@ -2,6 +2,13 @@
 
 <link rel="stylesheet" href="{% static 'polls/style.css' %}">
 
+{% if user.is_authenticated %}
+    <p>Signed in as {{ user.get_username }}</p>
+{% else %}
+    <p><a href="{% url 'login' %}">Log in</a> or
+        <a href="{% url 'signup' %}">create an account</a>.</p>
+{% endif %}
+
 {% if latest_question_list %}
     <ul>
     {% for question in latest_question_list %}

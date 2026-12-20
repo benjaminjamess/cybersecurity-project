@@ -15,9 +15,26 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import views as auth_views
+from django.urls import include, path, reverse_lazy
+from django.views.generic import CreateView
 
 urlpatterns = [
     path('polls/', include('polls.urls')),
+    path(
+        'accounts/login/',
+        auth_views.LoginView.as_view(template_name='registration/login.html'),
+        name='login',
+    ),
+    path(
+        'accounts/signup/',
+        CreateView.as_view(
+            form_class=UserCreationForm,
+            template_name='registration/signup.html',
+            success_url=reverse_lazy('login'),
+        ),
+        name='signup',
+    ),
     path('admin/', admin.site.urls),
 ]

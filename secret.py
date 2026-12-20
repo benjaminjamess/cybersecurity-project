@@ -1,0 +1,1 @@
+#SECRET_KEY = 'django-insecure-p5teic+q($6hi^z)9rod6185#mmar7m)0hb9nuxtpc#)ad!w51'

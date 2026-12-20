@@ -1,5 +1,6 @@
 import datetime
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -87,6 +88,78 @@ class QuestionDetailViewTests(TestCase):
         url = reverse('polls:detail', args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+
+class LoginViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='alice',
+            password='correct-password',
+        )
+
+    def test_login_page_is_available(self):
+        response = self.client.get(reverse('login'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'registration/login.html')
+
+    def test_valid_credentials_log_user_in_and_redirect_to_polls(self):
+        response = self.client.post(
+            reverse('login'),
+            {'username': 'alice', 'password': 'correct-password'},
+        )
+
+        self.assertRedirects(response, reverse('polls:index'))
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+
+    def test_invalid_credentials_do_not_log_user_in(self):
+        response = self.client.post(
+            reverse('login'),
+            {'username': 'alice', 'password': 'wrong-password'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
+        self.assertContains(response, "didn't match")
+
+
+class RegistrationViewTests(TestCase):
+    def test_signup_page_is_available(self):
+        response = self.client.get(reverse('signup'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'registration/signup.html')
+
+    def test_valid_signup_creates_user_with_hashed_password(self):
+        password = 'correct-horse-battery!47'
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'username': 'newuser',
+                'password1': password,
+                'password2': password,
+            },
+        )
+
+        self.assertRedirects(response, reverse('login'))
+        user = get_user_model().objects.get(username='newuser')
+        self.assertTrue(user.check_password(password))
+        self.assertNotEqual(user.password, password)
+
+    def test_mismatched_passwords_do_not_create_user(self):
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'username': 'newuser',
+                'password1': 'correct-horse-battery!47',
+                'password2': 'different-password-47!',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            get_user_model().objects.filter(username='newuser').exists()
+        )
 
 #test for polls that are not published yet
 #class UnpublishedQuestionAccessTests(TestCase):
